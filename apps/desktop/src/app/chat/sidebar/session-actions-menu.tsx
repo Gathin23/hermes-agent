@@ -911,7 +911,7 @@ function DeleteSessionDialog({ open, onOpenChange, onConfirm, sessionTitle }: De
 interface SessionActionsMenuProps
   extends
     SessionActions,
-    Pick<React.ComponentProps<typeof ActionsMenu>, 'align' | 'onOpenChange' | 'open' | 'sideOffset'> {
+    Pick<React.ComponentProps<typeof ActionsMenu>, 'align' | 'onOpenChange' | 'open' | 'side' | 'sideOffset'> {
   children: React.ReactNode
 }
 
@@ -923,6 +923,7 @@ export function SessionActionsMenu({
   align = 'end',
   onOpenChange,
   open,
+  side,
   sideOffset = 6,
   ...actions
 }: SessionActionsMenuProps) {
@@ -940,6 +941,7 @@ export function SessionActionsMenu({
         onCloseAutoFocus={onCloseAutoFocus}
         onOpenChange={onOpenChange}
         open={open}
+        side={side}
         sideOffset={sideOffset}
       >
         {children}
