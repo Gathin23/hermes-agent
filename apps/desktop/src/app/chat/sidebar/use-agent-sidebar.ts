@@ -40,6 +40,7 @@ import { $removedSessionIds } from '@/store/session-removal'
 import { $archivedSessions, $archivedSessionsLoading, loadArchivedSessions } from '@/store/sidebar-archive'
 
 import { messagingPageOwners } from './portal/agent-paging'
+import { isDelegatedSubagent } from './portal/portal-branch-groups'
 import { filterPortalSessions, hasPortalSessionFilter } from './portal/portal-session-filter'
 import { sessionRowKey } from './simplified-session-identity'
 import { ambiguousSessionIds, simplifiedPins } from './simplified-session-model'
@@ -166,7 +167,9 @@ export function useAgentSidebar(props: ComponentProps<typeof ChatSidebar>) {
         [...shelfRows, ...carriedRows, ...pinned, ...cron, ...messaging, ...sessions].map(row => [keyFor(row), row])
       ).values()
     ]
-      .filter(row => !row.hidden && !removed.has(row.id) && !removed.has(sessionRowKey(row)))
+      .filter(
+        row => !row.hidden && !isDelegatedSubagent(row) && !removed.has(row.id) && !removed.has(sessionRowKey(row))
+      )
       .sort((a, b) => (b.last_active ?? b.started_at) - (a.last_active ?? a.started_at))
   }, [
     carried,
@@ -238,6 +241,7 @@ export function useAgentSidebar(props: ComponentProps<typeof ChatSidebar>) {
     const visible = searchRows.filter(
       row =>
         !row.hidden &&
+        !isDelegatedSubagent(row) &&
         (showArchived
           ? Boolean(row.archived)
           : isSearching || (!row.archived && normalizeSessionSource(row.source) !== 'cron')) &&
@@ -262,6 +266,7 @@ export function useAgentSidebar(props: ComponentProps<typeof ChatSidebar>) {
   const pinnedIds = useMemo(() => new Set(pinnedBase.map(row => sessionRowKey(row))), [pinnedBase])
   const ambiguousIds = useMemo(() => ambiguousSessionIds([...all, ...rows]), [all, rows])
   const shared = {
+    contextSessions: all,
     searching: Boolean(query.trim()),
     activeSessionId,
     pinnedIds,
