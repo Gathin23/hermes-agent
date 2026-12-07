@@ -40856,6 +40856,18 @@
             },
             "title": "Messages",
             "type": "array"
+          },
+          "fork_after_row_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fork After Row Id"
           }
         },
         "required": [
